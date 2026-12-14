@@ -2,6 +2,7 @@ from csv_files import read_brands, save_results
 from website_check import get_website_html, find_platform, has_chat_widget
 from contacts import get_contacts, find_decision_maker
 from scoring import calculate_score, get_label
+from integrations import send_to_hubspot, send_slack_alert
 
 
 brands = read_brands("brands.csv")
@@ -32,6 +33,11 @@ for brand in brands:
     label = get_label(score)
 
     print(brand["brand"], "-", platform, "- Chat:", chat, "- Contacts:", contacts_found, "- Score:", score, label)
+
+    # Step 4: send good leads to the CRM and alert the team
+    if label == "Hot" or label == "Warm":
+        send_to_hubspot(brand["brand"], brand["website"], platform, chat, score, label)
+        send_slack_alert(brand["brand"], brand["website"], score, label, name, title)
 
     results.append([brand["brand"], brand["website"], brand["category"], platform, chat,
                     contacts_found, name, title, email, score, label])
