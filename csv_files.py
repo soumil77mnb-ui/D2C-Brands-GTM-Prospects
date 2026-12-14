@@ -15,8 +15,8 @@ def save_results(file_name, results):
     writer = csv.writer(file)
 
     # First row = column names
-    writer.writerow(["brand", "website", "category", "platform", "chat_widget"])
-
+    writer.writerow(["brand", "website", "category", "platform", "chat_widget",
+                     "contacts_found", "decision_maker", "title", "email"])
     # One row per brand
     for row in results:
         writer.writerow(row)
