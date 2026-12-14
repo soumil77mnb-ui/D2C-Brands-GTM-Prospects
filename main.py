@@ -1,76 +1,85 @@
 import csv
 import requests
 
-# Some websites block requests that don't look like a real browser,
-# so we send a browser-like "User-Agent" header.
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
-}
+# Pretend to be a normal browser so websites don't block us
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0"}
 
-# Text patterns that reveal which ecommerce platform a site uses
-PLATFORM_SIGNATURES = {
-    "Shopify": ["cdn.shopify.com", "shopify.theme"],
-    "WooCommerce": ["woocommerce", "wp-content"],
-    "Magento": ["mage/", "magento"],
-}
-
-# Text patterns that reveal a chat or support widget on the site
-CHAT_SIGNATURES = [
-    "tawk.to", "intercom", "freshchat", "zendesk", "crisp.chat",
-    "gorgias", "tidio", "haptik", "yellow.ai", "verloop",
-    "limechat", "interakt", "wati.io",
-]
+# Names of common chat widgets to look for on a website
+CHAT_TOOLS = ["tawk.to", "intercom", "freshchat", "zendesk", "gorgias",
+              "tidio", "haptik", "yellow.ai", "limechat", "interakt"]
 
 
 def read_brands(file_name):
-    """Read the brands CSV and return a list of rows (dictionaries)."""
-    brands = []
-    with open(file_name, "r", encoding="utf-8") as file:
-        reader = csv.DictReader(file)
-        for row in reader:
-            brands.append(row)
+    # Open the CSV and turn every row into a dictionary
+    file = open(file_name, "r", encoding="utf-8")
+    brands = list(csv.DictReader(file))
+    file.close()
     return brands
 
 
-def fetch_homepage(website):
-    """Download the homepage HTML. Returns None if the site can't be reached."""
-    url = "https://" + website
+def get_website_html(website):
+    # Download the homepage. If it fails, return an empty string.
     try:
-        response = requests.get(url, headers=HEADERS, timeout=15)
+        response = requests.get("https://" + website, headers=HEADERS, timeout=15)
         return response.text.lower()
-    except requests.RequestException:
-        return None
+    except:
+        return ""
 
 
-def detect_platform(html):
-    """Check the HTML for known platform patterns."""
-    for platform, patterns in PLATFORM_SIGNATURES.items():
-        for pattern in patterns:
-            if pattern in html:
-                return platform
-    return "Custom/Unknown"
+def find_platform(html):
+    # Each platform leaves a clue in the website's code
+    if "cdn.shopify.com" in html:
+        return "Shopify"
+    elif "woocommerce" in html:
+        return "WooCommerce"
+    elif "magento" in html:
+        return "Magento"
+    else:
+        return "Custom"
 
 
-def detect_chat_widget(html):
-    """Return True if any known chat widget pattern is found in the HTML."""
-    for pattern in CHAT_SIGNATURES:
-        if pattern in html:
-            return True
-    return False
+def has_chat_widget(html):
+    # Check the website code for each chat tool name, one by one
+    for tool in CHAT_TOOLS:
+        if tool in html:
+            return "Yes"
+    return "No"
 
+
+def save_results(file_name, results):
+    # Write all results into a new CSV file
+    file = open(file_name, "w", newline="", encoding="utf-8")
+    writer = csv.writer(file)
+
+    # First row = column names
+    writer.writerow(["brand", "website", "category", "platform", "chat_widget"])
+
+    # One row per brand
+    for row in results:
+        writer.writerow(row)
+
+    file.close()
+
+
+# ---- Program starts here ----
 
 brands = read_brands("brands.csv")
-print("Checking", len(brands), "brands...\n")
+results = []
 
 for brand in brands:
-    html = fetch_homepage(brand["website"])
+    html = get_website_html(brand["website"])
 
-    if html is None:
-        print(brand["brand"], "| site not reachable")
-        continue
+    if html == "":
+        platform = "Not reachable"
+        chat = "Unknown"
+    else:
+        platform = find_platform(html)
+        chat = has_chat_widget(html)
 
-    platform = detect_platform(html)
-    has_chat = detect_chat_widget(html)
+    print(brand["brand"], "- Platform:", platform, "- Chat widget:", chat)
 
-    print(brand["brand"], "|", platform, "| chat widget:", has_chat)
+    # Store this brand's result as one row
+    results.append([brand["brand"], brand["website"], brand["category"], platform, chat])
+
+save_results("results.csv", results)
+print("\nSaved", len(results), "brands to results.csv")
