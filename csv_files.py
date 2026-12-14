@@ -16,7 +16,7 @@ def save_results(file_name, results):
 
     # First row = column names
     writer.writerow(["brand", "website", "category", "platform", "chat_widget",
-                     "contacts_found", "decision_maker", "title", "email"])
+                     "contacts_found", "decision_maker", "title", "email", "score", "label"])
     # One row per brand
     for row in results:
         writer.writerow(row)

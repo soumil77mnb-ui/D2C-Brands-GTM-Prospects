@@ -1,4 +1,4 @@
-brand,website,category,platform,chat_widget,contacts_found,decision_maker,title,email
-Bewakoof,bewakoof.com,fashion,Custom,No,10,Sreehari Krishnan,Senior Director of Operations,sreehari.k@bewakoof.com
-The Souled Store,thesouledstore.com,fashion,Custom,No,10,Aditya Sharma,Co-founder,aditya@thesouledstore.com
-Rare Rabbit,rarerabbit.in,fashion,Shopify,No,10,,,
+brand,website,category,platform,chat_widget,contacts_found,decision_maker,title,email,score,label
+Bewakoof,bewakoof.com,fashion,Custom,No,10,Sreehari Krishnan,Senior Director of Operations,sreehari.k@bewakoof.com,4,Hot
+The Souled Store,thesouledstore.com,fashion,Custom,No,10,Aditya Sharma,Co-founder,aditya@thesouledstore.com,4,Hot
+Rare Rabbit,rarerabbit.in,fashion,Shopify,No,10,,,,3,Warm
