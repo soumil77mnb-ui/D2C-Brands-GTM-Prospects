@@ -7,9 +7,6 @@ from integrations import send_to_hubspot, send_slack_alert
 
 brands = read_brands("brands.csv")
 
-# Test on the first 3 brands only, to save free Hunter credits
-brands = brands[:3]
-
 results = []
 
 for brand in brands:
@@ -35,7 +32,7 @@ for brand in brands:
     print(brand["brand"], "-", platform, "- Chat:", chat, "- Contacts:", contacts_found, "- Score:", score, label)
 
     # Step 4: send good leads to the CRM and alert the team
-    if label == "Hot" or label == "Warm":
+    if label == "Hot":
         send_to_hubspot(brand["brand"], brand["website"], platform, chat, score, label)
         send_slack_alert(brand["brand"], brand["website"], score, label, name, title)
 
